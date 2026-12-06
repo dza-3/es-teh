@@ -2,150 +2,352 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistem Penjualan Es Teh</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f7f5;
-      color: #26352d;
-    }
-    header {
-      background: #176b45;
-      color: white;
-      padding: 24px 7%;
-    }
-    header h1 { margin: 0 0 8px; }
-    main { padding: 30px 7%; }
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
-      margin-bottom: 25px;
-    }
-    .card, .menu-box {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 8px #0000000d;
-    }
-    .card h3 { margin: 0 0 10px; color: #176b45; }
-    .card p { font-size: 25px; margin: 0; font-weight: bold; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: white;
-    }
-    th, td {
-      padding: 13px;
-      border-bottom: 1px solid #eee;
-      text-align: left;
-    }
-    th { background: #e8f2ec; }
-    .tersedia { color: #16834d; font-weight: bold; }
-    .habis { color: #c0392b; font-weight: bold; }
-    #pesan { color: #b45309; margin-bottom: 12px; }
-    .table-wrap { overflow-x: auto; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrderTeh - Pemesanan Es Teh</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f2ef;color:#202820;font-family:Arial,sans-serif}
+header{padding:25px 5%;background:#f1f2ef}
+.logo{font-size:35px;font-weight:800;color:#16845f;letter-spacing:-1.5px}
+.logo span{font-size:38px}
+main{padding:10px 5% 50px}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,.9fr);gap:25px;align-items:start}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.product{background:white;padding:15px;border-radius:17px;box-shadow:0 5px 14px #00000016}
+.product-image{height:175px;border-radius:12px;background:linear-gradient(145deg,#e9eee9,#d8e3d9);display:flex;align-items:center;justify-content:center;font-size:65px}
+.product-info{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px}
+.product-name{font-size:18px;font-weight:600}
+.price{font-size:13px;color:#6d756e;margin-top:7px}
+.add{background:#07845e;color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer}
+.add:disabled{background:#aaa;cursor:not-allowed}
+.summary{background:white;border:3px solid #16845f;border-radius:16px;padding:20px;position:sticky;top:15px;min-height:570px;display:flex;flex-direction:column;box-shadow:0 5px 13px #00000015}
+.summary h2{text-align:center;margin:3px 0 20px;font-size:24px}
+.items{flex:1;overflow:auto;max-height:340px}
+.cart-item{padding:15px 0;border-bottom:1px solid #e5e5e5}
+.cart-top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.cart-controls{display:flex;align-items:center;gap:12px;margin-top:12px}
+.qty{border:0;background:#e8f1ec;color:#176b45;width:30px;height:30px;border-radius:7px;font-size:18px;cursor:pointer}
+.remove{margin-left:auto;border:0;background:none;color:#b34b40;cursor:pointer}
+.empty{text-align:center;color:#929992;padding:35px 5px}
+.total-row{display:flex;justify-content:space-between;padding:18px 0;border-top:1px solid #ddd;font-size:19px;font-weight:bold}
+.pay{background:#07845e;color:white;border:0;border-radius:10px;padding:16px;width:100%;font-size:17px;font-weight:bold;cursor:pointer}
+.pay:disabled{opacity:.5;cursor:not-allowed}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:5;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-content{background:white;padding:25px;border-radius:15px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+.modal h2{margin-top:0}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #d7ddd7;border-radius:8px;font-size:15px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{flex:1;padding:13px;border:0;border-radius:8px;cursor:pointer}
+.cancel{background:#e9ece9}
+.confirm{background:#07845e;color:white;font-weight:bold}
+.message{font-size:13px;color:#a34b38;margin-top:12px}
+#status{font-size:13px;color:#68756c;margin:0 0 18px}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}
+ .summary{position:static;min-height:450px}
+}
+@media(max-width:480px){
+ header{padding:20px 4%}
+ main{padding:10px 4% 35px}
+ .products{grid-template-columns:1fr}
+ .product-image{height:190px}
+ .logo{font-size:29px}
+}
+</style>
 </head>
-
 <body>
-  <header>
-    <h1>Es Teh Management</h1>
-    <p>Sistem Informasi Penjualan Es Teh</p>
-  </header>
 
-  <main>
-    <h2>Dashboard</h2>
+<header>
+ <div class="logo"><span>🥤</span> OrderTeh</div>
+</header>
 
-    <section class="summary">
-      <div class="card">
-        <h3>Total Menu</h3>
-        <p id="totalMenu">-</p>
-      </div>
-      <div class="card">
-        <h3>Menu Tersedia</h3>
-        <p id="menuTersedia">-</p>
-      </div>
-      <div class="card">
-        <h3>Menu Habis</h3>
-        <p id="menuHabis">-</p>
-      </div>
-    </section>
+<main>
+ <p id="status">Menghubungkan ke database...</p>
 
-    <section class="menu-box">
-      <h2>Daftar Menu</h2>
-      <div id="pesan">Menghubungkan ke database...</div>
+ <div class="layout">
+  <section>
+   <div class="products" id="products"></div>
+  </section>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID Menu</th>
-              <th>Nama Menu</th>
-              <th>Harga</th>
-              <th>Status Stok</th>
-            </tr>
-          </thead>
-          <tbody id="daftarMenu"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+  <aside class="summary">
+   <h2>Order Summary</h2>
+   <div class="items" id="cart">
+    <div class="empty">Keranjang masih kosong</div>
+   </div>
+   <div class="total-row">
+    <span>Total</span>
+    <span id="total">Rp0</span>
+   </div>
+   <button class="pay" id="checkout" disabled>Bayar Sekarang</button>
+  </aside>
+ </div>
+</main>
 
-  <script>
-    const SUPABASE_URL =
-      "https://ckqazilrxqmemzjszmiv.supabase.co";
+<div class="modal" id="modal">
+ <div class="modal-content">
+  <h2>Checkout Pesanan</h2>
 
-    const SUPABASE_KEY =
-      "sb_publishable_3dXZyMoJk2oYUuQN9y2HUg_CCEkjaUT";
+  <form id="checkoutForm">
+   <label>Nama Pelanggan</label>
+   <input id="nama" required placeholder="Masukkan nama pelanggan">
 
-    const db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+   <label>Nomor Telepon</label>
+   <input id="telepon" type="tel" placeholder="Nomor telepon">
 
-    async function tampilkanMenu() {
-      const pesan = document.getElementById("pesan");
+   <label>Karyawan</label>
+   <select id="karyawan" required></select>
 
-      const { data, error } = await db
-        .from("menu")
-        .select("*")
-        .order("id_menu");
+   <label>Metode Pembayaran</label>
+   <select id="metode">
+    <option value="tunai">Tunai</option>
+    <option value="transfer">Transfer</option>
+    <option value="qris">QRIS</option>
+   </select>
 
-      if (error) {
-        pesan.textContent = "Gagal mengambil data: " + error.message;
-        return;
-      }
+   <div class="total-row">
+    <span>Total bayar</span>
+    <span id="modalTotal">Rp0</span>
+   </div>
 
-      document.getElementById("totalMenu").textContent = data.length;
-      document.getElementById("menuTersedia").textContent =
-        data.filter(m => m.status_stok === "tersedia").length;
-      document.getElementById("menuHabis").textContent =
-        data.filter(m => m.status_stok === "habis").length;
+   <div class="modal-actions">
+    <button type="button" class="cancel" id="cancel">Batal</button>
+    <button type="submit" class="confirm" id="submit">Konfirmasi</button>
+   </div>
+   <div class="message" id="message"></div>
+  </form>
+ </div>
+</div>
 
-      document.getElementById("daftarMenu").innerHTML =
-        data.map(menu => `
-          <tr>
-            <td>${menu.id_menu}</td>
-            <td>${menu.nama_menu}</td>
-            <td>Rp${Number(menu.harga).toLocaleString("id-ID")}</td>
-            <td class="${menu.status_stok}">
-              ${menu.status_stok}
-            </td>
-          </tr>
-        `).join("");
+<script>
+const SUPABASE_URL="https://ckqazilrxqmemzjszmiv.supabase.co";
+const SUPABASE_KEY="sb_publishable_3dXZyMoJk2oYUuQN9y2HUg_CCEkjaUT";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-      pesan.textContent = "Data berhasil dimuat dari Supabase.";
-    }
+let menus=[];
+let karyawans=[];
+let cart=[];
 
-    tampilkanMenu();
-  </script>
+const el=id=>document.getElementById(id);
+const rupiah=n=>"Rp"+Number(n).toLocaleString("id-ID");
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function loadData(){
+ const [m,k]=await Promise.all([
+  db.from("menu").select("*").order("id_menu"),
+  db.from("karyawan").select("id_karyawan,nama_karyawan").order("id_karyawan")
+ ]);
+
+ if(m.error){
+  el("status").textContent="Gagal mengambil menu: "+m.error.message;
+  return;
+ }
+
+ if(k.error){
+  el("status").textContent="Gagal mengambil karyawan: "+k.error.message;
+  return;
+ }
+
+ menus=m.data||[];
+ karyawans=k.data||[];
+
+ el("status").textContent="Menu berhasil dimuat dari Supabase.";
+ renderProducts();
+
+ el("karyawan").innerHTML=karyawans.map(x=>
+  `<option value="${safe(x.id_karyawan)}">${safe(x.nama_karyawan)}</option>`
+ ).join("");
+
+ if(!karyawans.length){
+  el("status").textContent="Data karyawan belum tersedia.";
+ }
+}
+
+function renderProducts(){
+ const available=menus.filter(m=>m.status_stok==="tersedia");
+
+ el("products").innerHTML=available.map((m,i)=>`
+  <article class="product">
+   <div class="product-image">${["🧋","🍋","🥭","🥤","🍵","🧊"][i%6]}</div>
+   <div class="product-info">
+    <div>
+     <div class="product-name">${safe(m.nama_menu)}</div>
+     <div class="price">${rupiah(m.harga)} · Jumbo</div>
+    </div>
+    <button class="add" data-add="${safe(m.id_menu)}">+ Add</button>
+   </div>
+  </article>
+ `).join("");
+
+ el("products").querySelectorAll("[data-add]").forEach(btn=>{
+  btn.addEventListener("click",()=>addItem(btn.dataset.add));
+ });
+}
+
+function addItem(id){
+ const menu=menus.find(m=>m.id_menu===id);
+ if(!menu||menu.status_stok!=="tersedia")return;
+
+ const existing=cart.find(x=>x.id_menu===id);
+ if(existing)existing.jumlah++;
+ else cart.push({...menu,jumlah:1});
+
+ renderCart();
+}
+
+function changeQty(id,delta){
+ const item=cart.find(x=>x.id_menu===id);
+ if(!item)return;
+ item.jumlah+=delta;
+ if(item.jumlah<=0)cart=cart.filter(x=>x.id_menu!==id);
+ renderCart();
+}
+
+function removeItem(id){
+ cart=cart.filter(x=>x.id_menu!==id);
+ renderCart();
+}
+
+function getTotal(){
+ return cart.reduce((sum,x)=>sum+Number(x.harga)*x.jumlah,0);
+}
+
+function renderCart(){
+ if(!cart.length){
+  el("cart").innerHTML='<div class="empty">Keranjang masih kosong</div>';
+ }else{
+  el("cart").innerHTML=cart.map(x=>`
+   <div class="cart-item">
+    <div class="cart-top">
+     <span>${safe(x.nama_menu)}</span>
+     <span>${rupiah(Number(x.harga)*x.jumlah)}</span>
+    </div>
+    <div style="font-size:12px;color:#777;margin-top:5px">Jumbo · ${rupiah(x.harga)}</div>
+    <div class="cart-controls">
+     <button class="qty" data-minus="${safe(x.id_menu)}">−</button>
+     <span>${x.jumlah}</span>
+     <button class="qty" data-plus="${safe(x.id_menu)}">+</button>
+     <button class="remove" data-remove="${safe(x.id_menu)}">Hapus</button>
+    </div>
+   </div>
+  `).join("");
+
+  el("cart").querySelectorAll("[data-minus]").forEach(b=>
+   b.addEventListener("click",()=>changeQty(b.dataset.minus,-1))
+  );
+  el("cart").querySelectorAll("[data-plus]").forEach(b=>
+   b.addEventListener("click",()=>changeQty(b.dataset.plus,1))
+  );
+  el("cart").querySelectorAll("[data-remove]").forEach(b=>
+   b.addEventListener("click",()=>removeItem(b.dataset.remove))
+  );
+ }
+
+ el("total").textContent=rupiah(getTotal());
+ el("checkout").disabled=!cart.length||!karyawans.length;
+}
+
+el("checkout").addEventListener("click",()=>{
+ if(!cart.length)return;
+ el("modalTotal").textContent=rupiah(getTotal());
+ el("message").textContent="";
+ el("modal").classList.add("show");
+});
+
+el("cancel").addEventListener("click",()=>{
+ el("modal").classList.remove("show");
+});
+
+el("checkoutForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ if(!cart.length)return;
+ if(!karyawans.length){
+  el("message").textContent="Data karyawan belum tersedia.";
+  return;
+ }
+
+ const button=el("submit");
+ button.disabled=true;
+ button.textContent="Menyimpan...";
+ el("message").textContent="";
+
+ const stamp=Date.now().toString();
+ const customerId="P"+stamp;
+ const orderId="PS"+stamp;
+ const paymentId="PB"+stamp;
+ const now=new Date().toISOString();
+ const total=getTotal();
+
+ try{
+  // Simpan pelanggan
+  const customer={
+   id_pelanggan:customerId,
+   nama_pelanggan:el("nama").value.trim(),
+   no_telepon:el("telepon").value.trim()||null
+  };
+
+  let result=await db.from("pelanggan").insert(customer);
+  if(result.error)throw result.error;
+
+  // Simpan pesanan
+  result=await db.from("pesanan").insert({
+   id_pesanan:orderId,
+   tanggal_pesanan:now,
+   status_pesanan:"diproses",
+   id_karyawan:el("karyawan").value,
+   id_pelanggan:customerId
+  });
+  if(result.error)throw result.error;
+
+  // Simpan detail pesanan
+  const details=cart.map((x,i)=>({
+   id_detail_pesanan:"DP"+stamp+i,
+   id_pesanan:orderId,
+   id_menu:x.id_menu,
+   jumlah:x.jumlah,
+   subtotal:Number(x.harga)*x.jumlah,
+   harga_satuan:Number(x.harga)
+  }));
+
+  result=await db.from("detail_pesanan").insert(details);
+  if(result.error)throw result.error;
+
+  // Simpan pembayaran
+  result=await db.from("pembayaran").insert({
+   id_pembayaran:paymentId,
+   tanggal_bayar:now,
+   jumlah_bayar:total,
+   metode_pembayaran:el("metode").value,
+   id_pesanan:orderId
+  });
+  if(result.error)throw result.error;
+
+  alert("Pesanan berhasil disimpan!\nID Pesanan: "+orderId+"\nTotal: "+rupiah(total));
+
+  cart=[];
+  renderCart();
+  el("checkoutForm").reset();
+  el("modal").classList.remove("show");
+
+ }catch(error){
+  el("message").textContent="Gagal menyimpan: "+error.message+
+   ". Periksa izin Supabase dan struktur tabel.";
+ }finally{
+  button.disabled=false;
+  button.textContent="Konfirmasi";
+ }
+});
+
+loadData();
+</script>
 </body>
 </html>
