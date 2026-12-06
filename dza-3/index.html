@@ -1,65 +1,779 @@
-from pathlib import Path
 
-src = Path("/mnt/data/Pasted text(1).txt")
-html = src.read_text(encoding="utf-8")
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrderTeh - Pemesanan Es Teh</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-html = html.replace(
-    ".product-image{height:175px;border-radius:12px;background:linear-gradient(145deg,#e9eee9,#d8e3d9);display:flex;align-items:center;justify-content:center;font-size:65px}",
-    ".product-image{width:100%;height:190px;display:block;object-fit:cover;border-radius:12px;background:#e9eee9}"
-)
-html = html.replace(
-    ".product{background:white;padding:15px;border-radius:17px;box-shadow:0 5px 14px #00000016}",
-    ".product{background:white;padding:15px;border-radius:17px;box-shadow:0 5px 14px #00000016;overflow:hidden}"
-)
-html = html.replace(" .product-image{height:190px}", " .product-image{height:200px}")
+<style>
+*{box-sizing:border-box}
 
-start = html.index("function renderProducts(){")
-end = html.index("\nfunction addItem(id){", start)
-
-replacement = r'''function productPhoto(name){
- const n=String(name||"").toLowerCase();
-
- if(n.includes("lemon")) return "https://images.unsplash.com/photo-1758705206938-a196ac3ae3bb?auto=format&fit=crop&fm=jpg&q=80&w=1000";
- if(n.includes("mango")) return "https://images.pexels.com/photos/33573171/pexels-photo-33573171.jpeg?auto=compress&cs=tinysrgb&w=1000";
- if(n.includes("roti") || n.includes("toast")) return "https://images.pexels.com/photos/6966407/pexels-photo-6966407.jpeg?auto=compress&cs=tinysrgb&w=1000";
- if(n.includes("risoles") || n.includes("usus")) return "https://images.pexels.com/photos/37098038/pexels-photo-37098038.jpeg?auto=compress&cs=tinysrgb&w=1000";
- if(n.includes("green") || n.includes("jasmine") || n.includes("mint")) return "https://images.pexels.com/photos/37079584/pexels-photo-37079584.jpeg?auto=compress&cs=tinysrgb&w=1000";
- if(n.includes("bubble") || n.includes("milk")) return "https://images.pexels.com/photos/33573171/pexels-photo-33573171.jpeg?auto=compress&cs=tinysrgb&w=1000";
- return "https://images.pexels.com/photos/18263138/pexels-photo-18263138.jpeg?auto=compress&cs=tinysrgb&w=1000";
+body{
+ margin:0;
+ background:#f1f2ef;
+ color:#202820;
+ font-family:Arial,sans-serif;
 }
 
+header{
+ padding:25px 5%;
+}
+
+.logo{
+ font-size:35px;
+ font-weight:800;
+ color:#16845f;
+ letter-spacing:-1.5px;
+}
+
+main{padding:10px 5% 50px}
+
+.layout{
+ display:grid;
+ grid-template-columns:minmax(0,2fr) minmax(300px,.9fr);
+ gap:25px;
+ align-items:start;
+}
+
+.products{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:20px;
+}
+
+.product{
+ background:white;
+ padding:15px;
+ border-radius:17px;
+ box-shadow:0 5px 14px #00000016;
+ overflow:hidden;
+}
+
+.product-image{
+ width:100%;
+ height:190px;
+ display:block;
+ object-fit:cover;
+ border-radius:12px;
+ background:#e9eee9;
+}
+
+.product-info{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin-top:15px;
+}
+
+.product-name{
+ font-size:17px;
+ font-weight:600;
+}
+
+.price{
+ font-size:13px;
+ color:#6d756e;
+ margin-top:7px;
+}
+
+.add{
+ background:#07845e;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:11px 15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.add:hover,.pay:hover{background:#056c4c}
+
+.add:disabled{
+ background:#aaa;
+ cursor:not-allowed;
+}
+
+.summary{
+ background:white;
+ border:3px solid #16845f;
+ border-radius:16px;
+ padding:20px;
+ position:sticky;
+ top:15px;
+ min-height:570px;
+ display:flex;
+ flex-direction:column;
+ box-shadow:0 5px 13px #00000015;
+}
+
+.summary h2{
+ text-align:center;
+ margin:3px 0 20px;
+ font-size:24px;
+}
+
+.items{
+ flex:1;
+ overflow:auto;
+ max-height:340px;
+}
+
+.cart-item{
+ padding:15px 0;
+ border-bottom:1px solid #e5e5e5;
+}
+
+.cart-top{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ font-weight:600;
+}
+
+.cart-controls{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin-top:12px;
+}
+
+.qty{
+ border:0;
+ background:#e8f1ec;
+ color:#176b45;
+ width:30px;
+ height:30px;
+ border-radius:7px;
+ font-size:18px;
+ cursor:pointer;
+}
+
+.remove{
+ margin-left:auto;
+ border:0;
+ background:none;
+ color:#b34b40;
+ cursor:pointer;
+}
+
+.empty{
+ text-align:center;
+ color:#929992;
+ padding:35px 5px;
+}
+
+.total-row{
+ display:flex;
+ justify-content:space-between;
+ padding:18px 0;
+ border-top:1px solid #ddd;
+ font-size:19px;
+ font-weight:bold;
+}
+
+.pay{
+ background:#07845e;
+ color:white;
+ border:0;
+ border-radius:10px;
+ padding:16px;
+ width:100%;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.pay:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0008;
+ z-index:5;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+}
+
+.modal.show{display:flex}
+
+.modal-content{
+ background:white;
+ padding:25px;
+ border-radius:15px;
+ width:100%;
+ max-width:430px;
+ max-height:90vh;
+ overflow:auto;
+}
+
+.modal h2{margin-top:0}
+
+label{
+ display:block;
+ font-size:13px;
+ font-weight:bold;
+ margin:12px 0 6px;
+}
+
+input,select{
+ width:100%;
+ padding:12px;
+ border:1px solid #d7ddd7;
+ border-radius:8px;
+ font-size:15px;
+}
+
+.modal-actions{
+ display:flex;
+ gap:10px;
+ margin-top:20px;
+}
+
+.modal-actions button{
+ flex:1;
+ padding:13px;
+ border:0;
+ border-radius:8px;
+ cursor:pointer;
+}
+
+.cancel{background:#e9ece9}
+
+.confirm{
+ background:#07845e;
+ color:white;
+ font-weight:bold;
+}
+
+.message{
+ font-size:13px;
+ color:#a34b38;
+ margin-top:12px;
+}
+
+#status{
+ font-size:13px;
+ color:#68756c;
+ margin:0 0 18px;
+}
+
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}
+ .summary{
+  position:static;
+  min-height:450px;
+ }
+}
+
+@media(max-width:480px){
+ header{padding:20px 4%}
+ main{padding:10px 4% 35px}
+ .products{grid-template-columns:1fr}
+ .product-image{height:210px}
+ .logo{font-size:29px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">OrderTeh</div>
+</header>
+
+<main>
+ <p id="status">Menghubungkan ke database...</p>
+
+ <div class="layout">
+
+  <section>
+   <div class="products" id="products"></div>
+  </section>
+
+  <aside class="summary">
+   <h2>Order Summary</h2>
+
+   <div class="items" id="cart">
+    <div class="empty">Keranjang masih kosong</div>
+   </div>
+
+   <div class="total-row">
+    <span>Total</span>
+    <span id="total">Rp0</span>
+   </div>
+
+   <button class="pay" id="checkout" disabled>
+    Bayar Sekarang
+   </button>
+  </aside>
+
+ </div>
+</main>
+
+<div class="modal" id="modal">
+ <div class="modal-content">
+
+  <h2>Checkout Pesanan</h2>
+
+  <form id="checkoutForm">
+
+   <label>Nama Pelanggan</label>
+   <input id="nama" required placeholder="Masukkan nama pelanggan">
+
+   <label>Nomor Telepon</label>
+   <input id="telepon" type="tel" placeholder="Nomor telepon">
+
+   <label>Karyawan</label>
+   <select id="karyawan" required></select>
+
+   <label>Metode Pembayaran</label>
+   <select id="metode">
+    <option value="tunai">Tunai</option>
+    <option value="transfer">Transfer</option>
+    <option value="qris">QRIS</option>
+   </select>
+
+   <div class="total-row">
+    <span>Total bayar</span>
+    <span id="modalTotal">Rp0</span>
+   </div>
+
+   <div class="modal-actions">
+    <button type="button" class="cancel" id="cancel">Batal</button>
+    <button type="submit" class="confirm" id="submit">Konfirmasi</button>
+   </div>
+
+   <div class="message" id="message"></div>
+
+  </form>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL="https://ckqazilrxqmemzjszmiv.supabase.co";
+
+const SUPABASE_KEY="sb_publishable_3dXZyMoJk2oYUuQN9y2HUg_CCEkjaUT";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+let menus=[];
+let karyawans=[];
+let cart=[];
+
+const el=id=>document.getElementById(id);
+
+const rupiah=n=>"Rp"+Number(n).toLocaleString("id-ID");
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+// FOTO PRODUK ASLI
+const photos={
+ original:
+ "https://images.pexels.com/photos/18263138/pexels-photo-18263138.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ lemon:
+ "https://images.pexels.com/photos/792613/pexels-photo-792613.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ mango:
+ "https://images.pexels.com/photos/33573171/pexels-photo-33573171.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ tarik:
+ "https://images.pexels.com/photos/11051719/pexels-photo-11051719.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ green:
+ "https://images.pexels.com/photos/8540185/pexels-photo-8540185.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ peach:
+ "https://images.pexels.com/photos/31722920/pexels-photo-31722920.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ jasmine:
+ "https://images.pexels.com/photos/37515893/pexels-photo-37515893.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ roti:
+ "https://images.pexels.com/photos/6966407/pexels-photo-6966407.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ risoles:
+ "https://images.pexels.com/photos/37098038/pexels-photo-37098038.jpeg?auto=compress&cs=tinysrgb&w=900",
+
+ usus:
+ "https://images.pexels.com/photos/5665711/pexels-photo-5665711.jpeg?auto=compress&cs=tinysrgb&w=900"
+};
+
+function getPhoto(name){
+ const n=String(name||"").toLowerCase();
+
+ if(n.includes("lemon"))return photos.lemon;
+ if(n.includes("mango"))return photos.mango;
+ if(n.includes("tarik"))return photos.tarik;
+ if(n.includes("green"))return photos.green;
+ if(n.includes("peach"))return photos.peach;
+ if(n.includes("jasmine"))return photos.jasmine;
+ if(n.includes("roti"))return photos.roti;
+ if(n.includes("risoles"))return photos.risoles;
+ if(n.includes("usus"))return photos.usus;
+
+ return photos.original;
+}
+
+// MENGAMBIL DATA SUPABASE
+async function loadData(){
+
+ el("status").textContent="Menghubungkan ke Supabase...";
+
+ const [m,k]=await Promise.all([
+  db.from("menu").select("*").order("id_menu"),
+  db.from("karyawan")
+    .select("id_karyawan,nama_karyawan")
+    .order("id_karyawan")
+ ]);
+
+ if(m.error){
+  el("status").textContent=
+   "Gagal mengambil menu: "+m.error.message;
+  return;
+ }
+
+ if(k.error){
+  el("status").textContent=
+   "Gagal mengambil karyawan: "+k.error.message;
+  return;
+ }
+
+ menus=m.data||[];
+ karyawans=k.data||[];
+
+ el("status").textContent=
+  "Menu berhasil dimuat dari Supabase.";
+
+ renderProducts();
+
+ el("karyawan").innerHTML=karyawans.map(x=>
+  `<option value="${safe(x.id_karyawan)}">
+   ${safe(x.nama_karyawan)}
+  </option>`
+ ).join("");
+
+ if(!karyawans.length){
+  el("status").textContent=
+   "Data karyawan belum tersedia.";
+ }
+
+ renderCart();
+}
+
+// MENAMPILKAN MENU
 function renderProducts(){
- const available=menus.filter(m=>m.status_stok==="tersedia");
+
+ const available=menus.filter(
+  m=>m.status_stok==="tersedia"
+ );
 
  el("products").innerHTML=available.map(m=>`
   <article class="product">
+
    <img
     class="product-image"
-    src="${productPhoto(m.nama_menu)}"
-    alt="Foto ${safe(m.nama_menu)}"
+    src="${getPhoto(m.nama_menu)}"
+    alt="${safe(m.nama_menu)}"
     loading="lazy"
-    referrerpolicy="no-referrer"
-    onerror="this.onerror=null;this.src='https://images.pexels.com/photos/18263138/pexels-photo-18263138.jpeg?auto=compress&cs=tinysrgb&w=1000';"
+    onerror="this.onerror=null;this.src='${photos.original}'"
    >
+
    <div class="product-info">
+
     <div>
-     <div class="product-name">${safe(m.nama_menu)}</div>
-     <div class="price">${rupiah(m.harga)} · Jumbo</div>
+     <div class="product-name">
+      ${safe(m.nama_menu)}
+     </div>
+
+     <div class="price">
+      ${rupiah(m.harga)} · Jumbo
+     </div>
     </div>
-    <button class="add" data-add="${safe(m.id_menu)}">+ Add</button>
+
+    <button class="add"
+     data-add="${safe(m.id_menu)}">
+     + Add
+    </button>
+
    </div>
   </article>
  `).join("");
 
  el("products").querySelectorAll("[data-add]").forEach(btn=>{
-  btn.addEventListener("click",()=>addItem(btn.dataset.add));
+  btn.addEventListener("click",()=>{
+   addItem(btn.dataset.add);
+  });
  });
 }
-'''
-html = html[:start] + replacement + html[end:]
 
-out = Path("/mnt/data/index.html")
-out.write_text(html, encoding="utf-8")
-print("File berhasil dibuat:", out)
-print("Ukuran:", out.stat().st_size, "bytes")
-print("Pemeriksaan:", "emoji produk dihapus" if "🧋" not in html else "masih ada emoji")
+// TAMBAH KERANJANG
+function addItem(id){
+
+ const menu=menus.find(m=>m.id_menu===id);
+
+ if(!menu||menu.status_stok!=="tersedia")return;
+
+ const existing=cart.find(x=>x.id_menu===id);
+
+ if(existing){
+  existing.jumlah++;
+ }else{
+  cart.push({...menu,jumlah:1});
+ }
+
+ renderCart();
+}
+
+// UBAH JUMLAH
+function changeQty(id,delta){
+
+ const item=cart.find(x=>x.id_menu===id);
+
+ if(!item)return;
+
+ item.jumlah+=delta;
+
+ if(item.jumlah<=0){
+  cart=cart.filter(x=>x.id_menu!==id);
+ }
+
+ renderCart();
+}
+
+// HAPUS ITEM
+function removeItem(id){
+
+ cart=cart.filter(x=>x.id_menu!==id);
+
+ renderCart();
+}
+
+// TOTAL HARGA
+function getTotal(){
+
+ return cart.reduce(
+  (sum,x)=>sum+Number(x.harga)*x.jumlah,
+  0
+ );
+}
+
+// TAMPILKAN KERANJANG
+function renderCart(){
+
+ if(!cart.length){
+
+  el("cart").innerHTML=
+   '<div class="empty">Keranjang masih kosong</div>';
+
+ }else{
+
+  el("cart").innerHTML=cart.map(x=>`
+   <div class="cart-item">
+
+    <div class="cart-top">
+     <span>${safe(x.nama_menu)}</span>
+     <span>${rupiah(Number(x.harga)*x.jumlah)}</span>
+    </div>
+
+    <div style="font-size:12px;color:#777;margin-top:5px">
+     Jumbo · ${rupiah(x.harga)}
+    </div>
+
+    <div class="cart-controls">
+
+     <button class="qty"
+      data-minus="${safe(x.id_menu)}">−</button>
+
+     <span>${x.jumlah}</span>
+
+     <button class="qty"
+      data-plus="${safe(x.id_menu)}">+</button>
+
+     <button class="remove"
+      data-remove="${safe(x.id_menu)}">
+      Hapus
+     </button>
+
+    </div>
+
+   </div>
+  `).join("");
+
+  el("cart").querySelectorAll("[data-minus]").forEach(b=>
+   b.addEventListener("click",()=>{
+    changeQty(b.dataset.minus,-1);
+   })
+  );
+
+  el("cart").querySelectorAll("[data-plus]").forEach(b=>
+   b.addEventListener("click",()=>{
+    changeQty(b.dataset.plus,1);
+   })
+  );
+
+  el("cart").querySelectorAll("[data-remove]").forEach(b=>
+   b.addEventListener("click",()=>{
+    removeItem(b.dataset.remove);
+   })
+  );
+ }
+
+ el("total").textContent=rupiah(getTotal());
+
+ el("checkout").disabled=
+  !cart.length||!karyawans.length;
+}
+
+// BUKA CHECKOUT
+el("checkout").addEventListener("click",()=>{
+
+ if(!cart.length)return;
+
+ el("modalTotal").textContent=rupiah(getTotal());
+
+ el("message").textContent="";
+
+ el("modal").classList.add("show");
+});
+
+// TUTUP CHECKOUT
+el("cancel").addEventListener("click",()=>{
+ el("modal").classList.remove("show");
+});
+
+// SIMPAN PESANAN
+el("checkoutForm").addEventListener("submit",async e=>{
+
+ e.preventDefault();
+
+ if(!cart.length)return;
+
+ if(!karyawans.length){
+  el("message").textContent=
+   "Data karyawan belum tersedia.";
+  return;
+ }
+
+ const button=el("submit");
+
+ button.disabled=true;
+ button.textContent="Menyimpan...";
+
+ el("message").textContent="";
+
+ const stamp=Date.now().toString();
+
+ const customerId="P"+stamp;
+ const orderId="PS"+stamp;
+ const paymentId="PB"+stamp;
+
+ const now=new Date().toISOString();
+ const total=getTotal();
+
+ try{
+
+  // SIMPAN PELANGGAN
+  const customer={
+   id_pelanggan:customerId,
+   nama_pelanggan:el("nama").value.trim(),
+   no_telepon:el("telepon").value.trim()||null
+  };
+
+  let result=await db
+   .from("pelanggan")
+   .insert(customer);
+
+  if(result.error)throw result.error;
+
+  // SIMPAN PESANAN
+  result=await db.from("pesanan").insert({
+   id_pesanan:orderId,
+   tanggal_pesanan:now,
+   status_pesanan:"diproses",
+   id_karyawan:el("karyawan").value,
+   id_pelanggan:customerId
+  });
+
+  if(result.error)throw result.error;
+
+  // SIMPAN DETAIL PESANAN
+  const details=cart.map((x,i)=>({
+   id_detail_pesanan:"DP"+stamp+i,
+   id_pesanan:orderId,
+   id_menu:x.id_menu,
+   jumlah:x.jumlah,
+   subtotal:Number(x.harga)*x.jumlah,
+   harga_satuan:Number(x.harga)
+  }));
+
+  result=await db
+   .from("detail_pesanan")
+   .insert(details);
+
+  if(result.error)throw result.error;
+
+  // SIMPAN PEMBAYARAN
+  result=await db.from("pembayaran").insert({
+   id_pembayaran:paymentId,
+   tanggal_bayar:now,
+   jumlah_bayar:total,
+   metode_pembayaran:el("metode").value,
+   id_pesanan:orderId
+  });
+
+  if(result.error)throw result.error;
+
+  alert(
+   "Pesanan berhasil disimpan!\n"+
+   "ID Pesanan: "+orderId+"\n"+
+   "Total: "+rupiah(total)
+  );
+
+  cart=[];
+
+  renderCart();
+
+  el("checkoutForm").reset();
+
+  el("modal").classList.remove("show");
+
+ }catch(error){
+
+  el("message").textContent=
+   "Gagal menyimpan: "+error.message+
+   ". Periksa izin Supabase dan struktur tabel.";
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="Konfirmasi";
+
+ }
+
+});
+
+loadData();
+</script>
+
+</body>
+</html>
