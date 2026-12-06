@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Penjualan Es Teh</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7f5;
+      color: #26352d;
+    }
+    header {
+      background: #176b45;
+      color: white;
+      padding: 24px 7%;
+    }
+    header h1 { margin: 0 0 8px; }
+    main { padding: 30px 7%; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+    .card, .menu-box {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px #0000000d;
+    }
+    .card h3 { margin: 0 0 10px; color: #176b45; }
+    .card p { font-size: 25px; margin: 0; font-weight: bold; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+    th, td {
+      padding: 13px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+    th { background: #e8f2ec; }
+    .tersedia { color: #16834d; font-weight: bold; }
+    .habis { color: #c0392b; font-weight: bold; }
+    #pesan { color: #b45309; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Es Teh Management</h1>
+    <p>Sistem Informasi Penjualan Es Teh</p>
+  </header>
+
+  <main>
+    <h2>Dashboard</h2>
+
+    <section class="summary">
+      <div class="card">
+        <h3>Total Menu</h3>
+        <p id="totalMenu">-</p>
+      </div>
+      <div class="card">
+        <h3>Menu Tersedia</h3>
+        <p id="menuTersedia">-</p>
+      </div>
+      <div class="card">
+        <h3>Menu Habis</h3>
+        <p id="menuHabis">-</p>
+      </div>
+    </section>
+
+    <section class="menu-box">
+      <h2>Daftar Menu</h2>
+      <div id="pesan">Menghubungkan ke database...</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID Menu</th>
+              <th>Nama Menu</th>
+              <th>Harga</th>
+              <th>Status Stok</th>
+            </tr>
+          </thead>
+          <tbody id="daftarMenu"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL =
+      "https://ckqazilrxqmemzjszmiv.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_3dXZyMoJk2oYUuQN9y2HUg_CCEkjaUT";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    async function tampilkanMenu() {
+      const pesan = document.getElementById("pesan");
+
+      const { data, error } = await db
+        .from("menu")
+        .select("*")
+        .order("id_menu");
+
+      if (error) {
+        pesan.textContent = "Gagal mengambil data: " + error.message;
+        return;
+      }
+
+      document.getElementById("totalMenu").textContent = data.length;
+      document.getElementById("menuTersedia").textContent =
+        data.filter(m => m.status_stok === "tersedia").length;
+      document.getElementById("menuHabis").textContent =
+        data.filter(m => m.status_stok === "habis").length;
+
+      document.getElementById("daftarMenu").innerHTML =
+        data.map(menu => `
+          <tr>
+            <td>${menu.id_menu}</td>
+            <td>${menu.nama_menu}</td>
+            <td>Rp${Number(menu.harga).toLocaleString("id-ID")}</td>
+            <td class="${menu.status_stok}">
+              ${menu.status_stok}
+            </td>
+          </tr>
+        `).join("");
+
+      pesan.textContent = "Data berhasil dimuat dari Supabase.";
+    }
+
+    tampilkanMenu();
+  </script>
+</body>
+</html>
