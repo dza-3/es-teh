@@ -449,21 +449,23 @@ function getPhoto(name){
 
 
 function getPhoto(name){
- const n=String(name||"").toLowerCase();
+ const n = String(name || "").toLowerCase();
 
- if(n.includes("lemon"))return photos.lemon;
- if(n.includes("mango"))return photos.mango;
- if(n.includes("tarik"))return photos.tarik;
- if(n.includes("green"))return photos.green;
- if(n.includes("peach"))return photos.peach;
- if(n.includes("jasmine"))return photos.jasmine;
- if(n.includes("roti"))return photos.roti;
- if(n.includes("risoles"))return photos.risoles;
- if(n.includes("usus"))return photos.usus;
+ if(n.includes("bubble")) return photos.bubble;
+ if(n.includes("milk tea")) return photos.milk;
+ if(n.includes("thai")) return photos.thai;
+ if(n.includes("teh tarik")) return photos.tarik;
+ if(n.includes("lemon")) return photos.lemon;
+ if(n.includes("mango")) return photos.mango;
+ if(n.includes("green")) return photos.green;
+ if(n.includes("peach")) return photos.peach;
+ if(n.includes("jasmine")) return photos.jasmine;
+ if(n.includes("roti")) return photos.roti;
+ if(n.includes("risoles")) return photos.risoles;
+ if(n.includes("usus")) return photos.usus;
 
  return photos.original;
 }
-
 // MENGAMBIL DATA SUPABASE
 async function loadData(){
 
