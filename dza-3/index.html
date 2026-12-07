@@ -386,37 +386,67 @@ function safe(s){
 }
 
 // FOTO PRODUK ASLI
-const photos={
+
+const photos = {
  original:
- "https://images.pexels.com/photos/18263138/pexels-photo-18263138.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://images.pexels.com/photos/33526960/pexels-photo-33526960.jpeg?auto=compress&cs=tinysrgb&w=1000",
 
  lemon:
- "https://images.pexels.com/photos/792613/pexels-photo-792613.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://koala.sh/api/image/v2-6stfa-a83qd.jpg?dream=&height=832&width=1216",
 
  mango:
- "https://images.pexels.com/photos/33573171/pexels-photo-33573171.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://simplerecetas.com/assets/images/1737647607193-3x8pkkgl.webp",
 
  tarik:
- "https://images.pexels.com/photos/11051719/pexels-photo-11051719.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://rri-portal-app-assets.obs.ap-southeast-4.myhuaweicloud.com/upload/berita/image/bukittinggi/1774489864237665_623a68e4e2_berita_bukittinggi.webp",
 
  green:
- "https://images.pexels.com/photos/8540185/pexels-photo-8540185.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://images.pexels.com/photos/33526971/pexels-photo-33526971.jpeg?auto=compress&cs=tinysrgb&w=1000",
 
  peach:
- "https://images.pexels.com/photos/31722920/pexels-photo-31722920.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/peach_iced_tea.jpg",
 
  jasmine:
- "https://images.pexels.com/photos/37515893/pexels-photo-37515893.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://www.pandatea.fr/cdn/shop/files/the-glace-jasmin_1000x.jpg?v=1731352030",
+
+ thai:
+ "https://www.paperandtea.com/cdn/shop/articles/Thai-Tea_d4392d1e-88da-4a93-8710-868e1c0ac539.jpg?v=1775722244&width=1500",
+
+ bubble:
+ "https://images.pexels.com/photos/11160122/pexels-photo-11160122.jpeg?auto=compress&cs=tinysrgb&w=1000",
+
+ milk:
+ "https://tealovers.com/wp-content/uploads/2018/01/image3-1-8.jpg",
 
  roti:
- "https://images.pexels.com/photos/6966407/pexels-photo-6966407.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://images.pexels.com/photos/6966407/pexels-photo-6966407.jpeg?auto=compress&cs=tinysrgb&w=1000",
 
  risoles:
- "https://images.pexels.com/photos/37098038/pexels-photo-37098038.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "https://images.pexels.com/photos/37098038/pexels-photo-37098038.jpeg?auto=compress&cs=tinysrgb&w=1000",
 
  usus:
- "https://images.pexels.com/photos/5665711/pexels-photo-5665711.jpeg?auto=compress&cs=tinysrgb&w=900"
+ "https://images.pexels.com/photos/5665711/pexels-photo-5665711.jpeg?auto=compress&cs=tinysrgb&w=1000"
 };
+
+function getPhoto(name){
+ const n=String(name || "").toLowerCase();
+
+ if(n.includes("bubble")) return photos.bubble;
+ if(n.includes("milk tea")) return photos.milk;
+ if(n.includes("teh tarik")) return photos.tarik;
+ if(n.includes("thai")) return photos.thai;
+ if(n.includes("lemon")) return photos.lemon;
+ if(n.includes("mango")) return photos.mango;
+ if(n.includes("peach")) return photos.peach;
+ if(n.includes("jasmine")) return photos.jasmine;
+ if(n.includes("green")) return photos.green;
+ if(n.includes("roti")) return photos.roti;
+ if(n.includes("risoles")) return photos.risoles;
+ if(n.includes("usus")) return photos.usus;
+
+ return photos.original;
+}
+
 
 function getPhoto(name){
  const n=String(name||"").toLowerCase();
